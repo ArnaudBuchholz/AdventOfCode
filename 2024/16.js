@@ -6,11 +6,11 @@ require('../challenge')(async function * ({
   const { build: buildLoopControl } = await require('../lib/loop_control')
 
   /** ordered clockwise */
-  const directions = [ 
+  const directions = [
     { from: 'v', dx: 0, dy: -1 },
     { from: '<', dx: 1, dy: 0 },
     { from: '^', dx: 0, dy: 1 },
-    { from: '>', dx: -1, dy: 0,  }
+    { from: '>', dx: -1, dy: 0 }
   ]
 
   function solveMaze () {
