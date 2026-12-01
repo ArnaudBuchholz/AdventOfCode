@@ -18,8 +18,8 @@
   },
   "homepage": "https://github.com/ArnaudBuchholz/AdventOfCode#readme",
   "dependencies": {
-    "reserve": "^1.15.5",
-    "standard": "^17.1.0"
+    "reserve": "^2.3.8",
+    "standard": "^17.1.2"
   },
   "devDependencies": {
     "jest": "^29.7.0"
