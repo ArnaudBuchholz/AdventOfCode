@@ -21,13 +21,12 @@ require('../challenge')(function * ({
     return result
   }
 
-  const updateProgram = (program) => {
-    const allColors = waypoints.split('')
+  const rearrange = (program) => {
+    const groupedWaypoints = waypoints.split('')
       .map((color) => ''.padEnd(program.split(color).length - 1, color))
-    // starting with r
     return [
-      allColors[0], // starts with r
-      ...allColors.splice(1).reverse() // the rest, reverted
+      groupedWaypoints[0], // starts with r
+      ...groupedWaypoints.splice(1).reverse() // the rest, reverted
     ].join('')
   }
 
@@ -37,13 +36,13 @@ require('../challenge')(function * ({
     assert.equal(distance('vbgyor'), 30)
     assert.equal(distance('vvvvvv'), 35)
 
-    assert.equal(updateProgram('rybryb'), 'rrbbyy')
-    assert.equal(distance(updateProgram('rybryb')), 32)
-    assert.equal(updateProgram('vrvbvg'), 'rvvvbg')
-    assert.equal(distance(updateProgram('groovyyoyo')), 55)
+    assert.equal(rearrange('rybryb'), 'rrbbyy')
+    assert.equal(distance(rearrange('rybryb')), 32)
+    assert.equal(rearrange('vrvbvg'), 'rvvvbg')
+    assert.equal(distance(rearrange('groovyyoyo')), 55)
     // assert.equal(distance(updateProgram('vrvroygbvroygbvroygbvbvg')), 103) wrong ?
   } else {
     yield distance(lines[0])
-    yield distance(updateProgram(lines[0]))
+    yield distance(rearrange(lines[0]))
   }
 })
