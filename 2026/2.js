@@ -1,8 +1,7 @@
 require('../challenge')(function * ({
   lines,
   isSample,
-  assert,
-  verbose
+  assert
 }) {
   const waypoints = 'roygbv'
 
@@ -40,7 +39,7 @@ require('../challenge')(function * ({
     assert.equal(distance(rearrange('rybryb')), 32)
     assert.equal(rearrange('vrvbvg'), 'rvvvbg')
     assert.equal(distance(rearrange('groovyyoyo')), 55)
-    // assert.equal(distance(updateProgram('vrvroygbvroygbvroygbvbvg')), 103) wrong ?
+    assert.equal(distance(rearrange('roygbvroygbvroygbv')), 103)
   } else {
     yield distance(lines[0])
     yield distance(rearrange(lines[0]))
