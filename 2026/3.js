@@ -16,7 +16,7 @@ require('../challenge')(function * ({
             continue
           }
           const size = x1 - x0
-          if (lines[y + size] && lines[y + size][x0] === '#' && lines[y + size][x1] === '#') {
+          if (lines[y + size]?.[x0] === '#' && lines[y + size]?.[x1] === '#') {
             ++count
           }
         }
@@ -36,11 +36,10 @@ require('../challenge')(function * ({
         }
         for (let dx = 1; dx < width - x; ++dx) {
           for (let dy = 1; dy < height - y; ++dy) {
-            if (!lines[y + dy] || lines[y + dy][x + dx] !== '#') {
+            if (lines[y + dy]?.[x + dx] !== '#') {
               continue
             }
-            if ((lines[y + dy + dx] && lines[y + dy + dx][x + dx - dy] === '#') &&
-              (lines[y + dx] && lines[y + dx][x - dy] === '#')) {
+            if (lines[y + dy + dx]?.[x + dx - dy] === '#' && lines[y + dx]?.[x - dy] === '#') {
               ++count
             }
           }
