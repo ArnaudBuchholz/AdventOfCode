@@ -13,7 +13,7 @@ require('../challenge')(function * ({
         }
         const patternPos = pos % pattern.length
         if (pattern[patternPos] === '?') {
-          pattern[patternPos] = line[pos]
+          pattern[patternPos] = line[pos] // fill in unknown slot from later position
           continue
         }
         if (pattern[patternPos] !== line[pos]) {
@@ -24,6 +24,7 @@ require('../challenge')(function * ({
         return pattern.join('')
       }
     }
+    assert.ok(false, 'it should at least consider the whole line as a pattern')
   }
 
   if (isSample) {
