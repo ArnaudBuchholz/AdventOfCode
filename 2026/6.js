@@ -1,7 +1,8 @@
 require('../challenge')(function * ({
   lines,
   assert,
-  verbose
+  verbose,
+  isSample
 }) {
 /* Hint
 Those connection lines aren't just an abstract graph — they describe a square tile layout. Every light sits at some (row, col) position in an N×N grid, and "connected" means "orthogonally adjacent" (directly above/below/left/right). That's why the example redraws into:
@@ -57,12 +58,8 @@ Two things worth keeping in mind for the real input:
     }
 
     has (node) {
-      for (const connection of this.#connections) {
-        if (node.id === connection.id) {
-          return true
-        }
-      }
-      return false
+      // getOrBuild guarantees one instance per id, so identity is enough.
+      return this.#connections.includes(node)
     }
 
     connect (node) {
@@ -118,15 +115,17 @@ Two things worth keeping in mind for the real input:
     grid[1][0] = firstCorner.connections[seed % 2]
     grid[0][1] = firstCorner.connections[(seed + 1) % 2]
     const placed = new Set([firstCorner, firstCorner.connections[0], firstCorner.connections[1]])
+    // A border light has degree < 4; interior lights have exactly 4 neighbors.
+    const isBorder = (node) => node.connections.length !== 4
     for (let index = 2; index < squareSize; ++index) {
       const currentYNode = grid[index - 1][0]
-      const nextYNode = currentYNode.connections.find(node => (edges.includes(node) || corners.includes(node)) && !placed.has(node))
+      const nextYNode = currentYNode.connections.find(node => isBorder(node) && !placed.has(node))
       assert.ok(nextYNode)
       grid[index][0] = nextYNode
       placed.add(nextYNode)
 
       const currentXNode = grid[0][index - 1]
-      const nextXNode = currentXNode.connections.find(node => (edges.includes(node) || corners.includes(node)) && !placed.has(node))
+      const nextXNode = currentXNode.connections.find(node => isBorder(node) && !placed.has(node))
       assert.ok(nextXNode)
       grid[0][index] = nextXNode
       placed.add(nextXNode)
@@ -139,80 +138,95 @@ Two things worth keeping in mind for the real input:
       *o    <- offset
       *.
     */
+    // Each interior cell is the unique still-unplaced light shared by its
+    // left and up neighbours' connection lists (the other shared neighbour is
+    // the already-placed diagonal cell). Intersecting the two ≤4-entry lists
+    // is O(1) per cell instead of scanning every node in the graph.
+    const commonNeighbour = (a, b) =>
+      a.connections.find(node => b.connections.includes(node) && !placed.has(node))
+
     for (let index = 1; index < squareSize; ++index) {
       for (let offset = 0; offset < squareSize - index; ++offset) {
         // vertical
-        const neighborsOfVertical = [grid[index + offset][index - 1], grid[index + offset - 1][index]]
-        const verticalNodes = [...Node.list.values()].filter(node =>
-          node.connections.filter(connection => neighborsOfVertical.includes(connection)).length === 2 &&
-          !placed.has(node)
-        )
-        assert.strictEqual(verticalNodes.length, 1)
-        grid[index + offset][index] = verticalNodes[0]
-        placed.add(verticalNodes[0])
+        const verticalNode = commonNeighbour(grid[index + offset][index - 1], grid[index + offset - 1][index])
+        assert.ok(verticalNode)
+        grid[index + offset][index] = verticalNode
+        placed.add(verticalNode)
 
         if (offset === 0) {
           continue
         }
 
         // horizontal
-        const neighborsOfHorizontal = [grid[index][index + offset - 1], grid[index - 1][index + offset]]
-        const horizontalNodes = [...Node.list.values()].filter(node =>
-          node.connections.filter(connection => neighborsOfHorizontal.includes(connection)).length === 2 &&
-          !placed.has(node)
-        )
-        assert.strictEqual(horizontalNodes.length, 1)
-        grid[index][index + offset] = horizontalNodes[0]
-        placed.add(horizontalNodes[0])
+        const horizontalNode = commonNeighbour(grid[index][index + offset - 1], grid[index - 1][index + offset])
+        assert.ok(horizontalNode)
+        grid[index][index + offset] = horizontalNode
+        placed.add(horizontalNode)
       }
     }
     return grid
   }
 
-  const solution1Grid = place(0)
-  const middleCoordinate = Math.floor(squareSize / 2)
-  yield solution1Grid[middleCoordinate][middleCoordinate].id
+  // place() is deterministic per seed, so memoise: part 1 and part-2 seed 0
+  // share the same grid instead of rebuilding it.
+  const grids = []
+  const gridFor = (seed) => (grids[seed] ??= place(seed))
 
-  for (let seed = 0; seed < 8; ++seed) {
-    const solution2Grid = place(seed)
-    let x1, y1, x2, y2, x3, y3, x2026, y2026
+  const middleCoordinate = Math.floor(squareSize / 2)
+  yield gridFor(0)[middleCoordinate][middleCoordinate].id
+
+  // The three reference lights and their required coordinates, plus the light
+  // we ultimately want to locate.
+  const targets = [[1, 47, 30], [2, 29, 59], [3, 56, 35]]
+  const wanted = new Set([1, 2, 3, 2026])
+
+  // Walk the grid once, stopping as soon as all four lights of interest are
+  // found. Returns a Map of id -> [x, y].
+  const locate = (grid) => {
+    const found = new Map()
     for (let y = 0; y < squareSize; ++y) {
       for (let x = 0; x < squareSize; ++x) {
-        const node = solution2Grid[y][x]
-        if (node.id === 1) {
-          x1 = x
-          y1 = y
-        } else if (node.id === 2) {
-          x2 = x
-          y2 = y
-        } else if (node.id === 3) {
-          x3 = x
-          y3 = y
-        } else if (node.id === 2026) {
-          x2026 = x
-          y2026 = y
+        const { id } = grid[y][x]
+        if (wanted.has(id)) {
+          found.set(id, [x, y])
+          if (found.size === wanted.size) {
+            return found
+          }
         }
       }
     }
-    if (verbose) {
-      console.log('Seed', seed)
-      console.log(1, x1, y1)
-      console.log(2, x2, y2)
-      console.log(3, x3, y3)
-      console.log(2026, x2026, y2026)
+    return found
+  }
+
+  let solved = false
+  for (let seed = 0; seed < 8 && !solved; ++seed) {
+    const found = locate(gridFor(seed))
+    // On the real input all four lights exist; the sample has no light 2026.
+    assert.ok(isSample || found.size === wanted.size)
+    if (!found.has(1)) {
+      continue
     }
-    /*
-      The light with ID 1 goes at coordinates 47,30
-      The light with ID 2 goes at coordinates 29,59
-      The light with ID 3 goes at coordinates 56,35
-    */
+
+    // Translate so light 1 lands on its target, then require lights 2 and 3 to
+    // line up too. Among the 8 orientations exactly one satisfies all three.
+    const [x1, y1] = found.get(1)
     const xOffset = 47 - x1
     const yOffset = 30 - y1
-    if ((x2 + xOffset === 29) && (y2 + yOffset === 59) &&
-      (x3 + xOffset === 56) && (y3 + yOffset === 35)
-    ) {
+
+    if (verbose) {
+      console.log('Seed', seed, ...[...found].map(([id, [x, y]]) => `${id}:${x},${y}`))
+    }
+
+    if (targets.every(([id, tx, ty]) => {
+      const [x, y] = found.get(id)
+      return x + xOffset === tx && y + yOffset === ty
+    })) {
+      const [x2026, y2026] = found.get(2026)
       yield `${x2026 + xOffset},${y2026 + yOffset}`
-      break
+      solved = true
     }
   }
+  // The sample uses different reference coordinates than the ones hard-coded
+  // above, so a match is only expected on the real input.
+  assert.ok(solved || isSample)
 })
