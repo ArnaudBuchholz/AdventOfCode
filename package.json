@@ -19,7 +19,8 @@
   "homepage": "https://github.com/ArnaudBuchholz/AdventOfCode#readme",
   "dependencies": {
     "reserve": "^2.3.8",
-    "standard": "^17.1.2"
+    "standard": "^17.1.2",
+    "z3-solver": "^5.5.0"
   },
   "devDependencies": {
     "jest": "^29.7.0"

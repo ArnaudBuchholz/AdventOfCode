@@ -1,4 +1,6 @@
-require('../challenge')(function * ({
+const { init } = require('z3-solver')
+
+require('../challenge')(async function * ({
   lines,
   assert,
   verbose
@@ -79,4 +81,38 @@ require('../challenge')(function * ({
     console.log(locations)
   }
   yield `${shovel.x},${shovel.y}`
+
+  // X does not appear in the left but rather as dependencies
+  // Use z3 solver to resolve multiple equations with unknowns
+  const { Context } = await init()
+  const { Solver, Real } = Context('2026/7')
+  const solver = new Solver()
+
+  const memoizedCoordsPerLocationId = {}
+  const coord = id => (memoizedCoordsPerLocationId[id] ??= { x: Real.const(`${id}_x`), y: Real.const(`${id}_y`) })
+
+  for (const line of lines) {
+    let match
+    if ((match = /(\w+) is at ([-+0-9]+),([-+0-9]+)/.exec(line))) {
+      const [, a, px, py] = match
+      // "a is at px,py": a sits at a fixed point -> a.x = px and a.y = py
+      solver.add(coord(a).x.eq(Number(px)), coord(a).y.eq(Number(py)))
+    } else if ((match = /(\w+) is ([-+0-9]+),([-+0-9]+) from (\w+)/.exec(line))) {
+      const [, a, dx, dy, b] = match
+      // "a is dx,dy from b": a is b shifted by the offset -> a.x = b.x + dx, a.y = b.y + dy
+      solver.add(coord(a).x.eq(coord(b).x.add(Number(dx))), coord(a).y.eq(coord(b).y.add(Number(dy))))
+    } else {
+      const [, c, a, b] = /(\w+) is between (\w+) and (\w+)/.exec(line)
+      // "c is between a and b": c is the midpoint -> c = (a + b) / 2, written as
+      // 2c = a + b to keep it multiplication rather than (fractional) division
+      solver.add(coord(c).x.mul(2).eq(coord(a).x.add(coord(b).x)), coord(c).y.mul(2).eq(coord(a).y.add(coord(b).y)))
+    }
+  }
+
+  if (memoizedCoordsPerLocationId.X) {
+    assert.equal(await solver.check(), 'sat')
+    const model = solver.model()
+    const int = node => Number(model.eval(node).toString())
+    yield `${int(coord('X').x)},${int(coord('X').y)}`
+  }
 })
