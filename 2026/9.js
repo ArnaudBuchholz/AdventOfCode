@@ -48,7 +48,9 @@ require('../challenge')(function * ({
             const downforced = '|JL'.includes(down) ? 1 : 0
             const downForbidden = '#-7F'.includes(down) ? 1 : 0
             let trace
-            if (leftForced + rightForced + upForced + downforced === 2) {
+            const forcedCount = leftForced + rightForced + upForced + downforced
+            const forbiddenCount = leftForbidden + rightForbidden + upForbidden + downForbidden
+            if (forcedCount === 2) {
               if (leftForced && rightForced) {
                 trace = '-'
               } else if (upForced && downforced) {
@@ -62,7 +64,7 @@ require('../challenge')(function * ({
               } else if (rightForced && downforced) {
                 trace = 'F'
               }
-            } else if (leftForbidden + rightForbidden + upForbidden + downForbidden === 2) {
+            } else if (forbiddenCount === 2) {
               if (upForbidden && downForbidden) {
                 trace = '-'
               } else if (leftForbidden && rightForbidden) {
