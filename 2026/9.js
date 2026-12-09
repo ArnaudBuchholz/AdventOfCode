@@ -85,10 +85,10 @@ require('../challenge')(function * ({
         }
       }
     }
-    if (verbose) {
-      console.log('resolveStep1')
-      console.log(grid.map(line => line.join('')).join('\n'))
-    }
+    return grid
+  }
+
+  const time = (grid) => {
     let time = 0
     for (let y = 0; y < height; y++) {
       for (let x = 0; x < width; x++) {
@@ -99,5 +99,11 @@ require('../challenge')(function * ({
     return time
   }
 
-  yield resolveStep1(lines)
+  const grid = resolveStep1(lines)
+  if (verbose) {
+    console.log('resolveStep1')
+    console.log(grid.map(line => line.join('')).join('\n'))
+  }
+
+  yield time(grid)
 })
