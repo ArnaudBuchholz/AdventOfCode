@@ -190,6 +190,7 @@ require('../challenge')(function * ({
         i = parent
       }
     }
+
     // Remove and return the minimum (the root), then "sift down": move the last
     // element into the root and repeatedly swap it with its SMALLER child until
     // both children are larger. Swapping with the smaller child is what keeps
