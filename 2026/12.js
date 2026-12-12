@@ -10,7 +10,7 @@ require('../challenge')(function * ({
       continue
     }
     if (line.startsWith('Room "')) {
-      const [, id] = /Room "(\w)":/.exec(line)
+      const [, id] = /Room "([^"])":/.exec(line)
       currentRoom = {
         id,
         recursive: [],
